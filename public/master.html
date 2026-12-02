@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KGEC Quiz Contest — Quiz Master Console</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <header class="header-bar">
+      <div class="brand">
+        <div class="brand-badge">QM</div>
+        <div>
+          <div class="brand-title">Quiz Master Console</div>
+          <div class="brand-sub">Private Controls · Official Answers Visible Only Here</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <span id="master-phase-pill" class="pill pill-primary">Locked</span>
+        <span id="master-conn-pill" class="pill">Offline</span>
+        <a href="/questions" target="_blank" class="btn btn-sm btn-primary">Audience Questions ↗</a>
+        <a href="/qr" target="_blank" class="btn btn-sm">QR Join Page ↗</a>
+        <a href="/" target="_blank" class="btn btn-sm">Mobile Play ↗</a>
+      </div>
+    </header>
+
+    <!-- PIN AUTH SCREEN -->
+    <section id="master-auth-view" class="card container-narrow" style="margin: 40px auto;">
+      <div class="pill pill-warning" style="margin-bottom: 12px;">Quiz Master Only</div>
+      <h1 style="margin: 0 0 8px; font-size: 24px;">Unlock Quiz Master Console</h1>
+      <p style="margin: 0 0 18px; color: var(--text-muted); font-size: 14px;">
+        Enter the Quiz Master PIN (default: <code>KGEC2026</code>) to access hidden answers, QR setup, and quiz controls.
+      </p>
+      <div id="master-auth-error" class="error-text hidden"></div>
+      <form id="master-auth-form">
+        <div class="field">
+          <label for="master-pin-input">Quiz Master PIN</label>
+          <input id="master-pin-input" class="input" type="password" placeholder="Enter PIN…" required />
+        </div>
+        <button class="btn btn-primary btn-lg" type="submit">Unlock Console</button>
+      </form>
+    </section>
+
+    <!-- MAIN CONSOLE -->
+    <main id="master-console" class="hidden">
+      <!-- Top Control Strip -->
+      <section class="card card-sm" style="margin-bottom: 20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;">
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <button id="btn-start-quiz" class="btn btn-success">▶ Start Quiz</button>
+            <button id="btn-next-step" class="btn btn-primary hidden">Next Question →</button>
+            <button id="btn-finish-quiz" class="btn btn-sm hidden">🏆 Announce Winner Now</button>
+            <label style="display:inline-flex; align-items:center; gap:8px; font-size:14px; cursor:pointer; padding: 6px 10px; border-radius: 10px; background: rgba(2,6,23,0.45); border: 1px solid var(--border);">
+              <input id="chk-auto-advance" type="checkbox" checked />
+              <span>Auto-Advance after 30s</span>
+            </label>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-toggle-qr" class="btn btn-sm">QR Code & URL</button>
+            <button id="btn-export-csv" class="btn btn-sm">Export CSV</button>
+            <button id="btn-reset-quiz" class="btn btn-sm btn-danger">Reset Session</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- QR CODE & JOIN LINK PANEL -->
+      <section id="qr-panel" class="card" style="margin-bottom: 20px;">
+        <div style="display:grid; grid-template-columns: 220px 1fr; gap:24px; align-items:center;">
+          <div style="text-align:center;">
+            <div class="qr-frame" style="width: 200px; height: 200px;">
+              <img id="master-qr-img" alt="Contest QR Code" />
+            </div>
+          </div>
+          <div>
+            <div class="pill pill-success" style="margin-bottom: 8px;">Participant Join QR Code</div>
+            <h2 style="margin: 0 0 8px; font-size: 20px;">Share QR Code or Open Stage Screen</h2>
+            <p style="margin: 0 0 14px; color: var(--text-muted); font-size: 14px;">
+              Project <a href="/qr" target="_blank">/qr</a> for participants to scan and join on mobile (<a href="/" target="_blank">/</a>), and project <a href="/questions" target="_blank">/questions</a> as the main Audience Questions screen!
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:end;">
+              <div class="field" style="flex:1; min-width: 240px; margin-bottom:0;">
+                <label for="join-url-input">QR Target URL (LAN IP or Tunnel URL)</label>
+                <input id="join-url-input" class="input" type="text" placeholder="http://10.x.x.x:3000" />
+              </div>
+              <button id="btn-save-url" class="btn btn-primary" type="button">Update QR</button>
+              <button id="btn-copy-url" class="btn" type="button">Copy Link</button>
+            </div>
+            <div id="candidate-urls" class="team-chips" style="margin-top:10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="master-grid">
+        <!-- LEFT COLUMN: ACTIVE QUESTION + HIDDEN ANSWER + SUBMISSIONS -->
+        <div>
+          <!-- Lobby Summary -->
+          <section id="master-lobby-card" class="card" style="margin-bottom: 20px;">
+            <h2 style="margin: 0 0 8px; font-size: 20px;">Waiting Room (<span id="master-lobby-count">0</span> Joined)</h2>
+            <p style="margin: 0 0 12px; color: var(--text-muted); font-size: 14px;">
+              Tap <strong>Start Quiz</strong> above when teams are ready. Each question stays open for <strong>30 seconds</strong> and advances automatically.
+            </p>
+            <div id="master-lobby-teams" class="team-chips"></div>
+          </section>
+
+          <!-- Question & Grading Card -->
+          <section id="master-question-card" class="card hidden" style="margin-bottom: 20px;">
+            <div class="timer-row">
+              <span id="master-q-pill" class="pill pill-primary">Question 1 / 15</span>
+              <span id="master-timer-text" class="timer-seconds">30.0s</span>
+            </div>
+            <div class="progress-track">
+              <div id="master-progress-fill" class="progress-fill"></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+              <label for="inspect-question-select" style="font-size:12px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">
+                Inspect / Edit Grades For:
+              </label>
+              <select id="inspect-question-select" class="select" style="width:auto; min-width:210px; padding:7px 12px; font-size:13px;">
+                <option value="live">Follow Live Question</option>
+              </select>
+            </div>
+
+            <h2 id="master-q-text" style="margin: 0 0 12px; font-size: 20px; line-height: 1.4;"></h2>
+
+            <div class="official-answer-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px;">
+                <span style="font-size:12px; text-transform:uppercase; letter-spacing:0.08em; font-weight:800; color:var(--success);">
+                  🔒 Hidden Official Answer (Quiz Master Only)
+                </span>
+                <button id="btn-privacy-toggle" class="btn btn-sm" type="button">Hide Answer</button>
+              </div>
+              <div id="master-official-answer" style="font-size:18px; font-weight:800;"></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin: 18px 0 10px;">
+              <h3 style="margin: 0; font-size: 16px;">Participant Answers (<span id="master-sub-count">0/0</span>)</h3>
+              <span style="font-size:12px; color:var(--text-muted);">Auto-checked by string match · ✓ / ✗ to edit</span>
+            </div>
+            <div id="master-submissions-list"></div>
+          </section>
+
+          <!-- Winner Spotlight in Master when finished -->
+          <section id="master-winner-card" class="winner-banner hidden"></section>
+        </div>
+
+        <!-- RIGHT COLUMN: LIVE LEADERBOARD + QUESTION SHEET -->
+        <div>
+          <section class="card" style="margin-bottom: 20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
+              <h2 style="margin: 0; font-size: 18px;">Live Standings</h2>
+              <span class="pill">10 pts / correct</span>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="leaderboard-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Team</th>
+                    <th>Player</th>
+                    <th>Score</th>
+                    <th>Time</th>
+                  </tr>
+                </thead>
+                <tbody id="master-standings-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
+              <h2 style="margin: 0; font-size: 18px;">All 15 Questions & Answers</h2>
+              <button id="btn-toggle-sheet" class="btn btn-sm" type="button">Show Sheet</button>
+            </div>
+            <div id="master-qa-sheet" class="hidden" style="max-height: 420px; overflow-y: auto; padding-right: 4px;"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/common.js"></script>
+  <script src="/master.js"></script>
+</body>
+</html>

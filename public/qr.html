@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KGEC Quiz — QR Code Contest Entry</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .qr-page-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .qr-page-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header-bar">
+      <div class="brand">
+        <div class="brand-badge">QR</div>
+        <div>
+          <div class="brand-title">KGEC Quiz — Scan to Join</div>
+          <div class="brand-sub">Mobile Contest Entry Page · Enter Name & Team Name</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span id="qr-phase-pill" class="pill pill-primary">Lobby</span>
+        <span id="qr-conn-pill" class="pill">Connecting…</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="qr-page-grid">
+        <div style="text-align:center;">
+          <div class="qr-frame" style="width: 280px; height: 280px;">
+            <img id="qr-code-img" alt="Scan QR Code to Enter Mobile Quiz" />
+          </div>
+          <div style="margin-top: 14px; font-size: 13px; color: var(--text-muted);">Mobile Participation Link</div>
+          <div id="qr-join-url" style="font-size: 16px; font-weight: 800; color: var(--accent); word-break: break-all; margin-top: 4px;"></div>
+          <div style="margin-top: 14px;">
+            <a href="/" class="btn btn-primary btn-sm">Open Mobile Contest Page ↗</a>
+          </div>
+        </div>
+
+        <div>
+          <div class="pill pill-success" style="margin-bottom: 12px;">
+            <span class="pulse-dot"></span>
+            Mobile Participation QR Code
+          </div>
+          <h1 style="margin: 0 0 10px; font-size: clamp(26px, 3vw, 36px);">Scan QR Code on Your Phone</h1>
+          <p style="margin: 0 0 20px; color: var(--text-muted); font-size: 16px; line-height: 1.6;">
+            1. Open your phone camera and scan this QR code.<br />
+            2. Enter your <strong>Name</strong> and <strong>Team Name</strong>.<br />
+            3. Answer each question on your phone within <strong>30 seconds</strong>!
+          </p>
+
+          <div style="padding: 16px; border-radius: 16px; background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+              <span style="font-weight:700; color:var(--text-muted);">Participants Joined</span>
+              <span id="qr-team-count" class="pill pill-primary">0 Joined</span>
+            </div>
+            <div id="qr-team-list" class="team-chips"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/common.js"></script>
+  <script src="/qr.js"></script>
+</body>
+</html>

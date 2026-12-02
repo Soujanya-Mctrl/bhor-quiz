@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KGEC Quiz — Audience Question Screen</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .audience-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+    .audience-question-card {
+      padding: 44px 44px;
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .audience-question-title {
+      font-size: clamp(28px, 3.8vw, 48px);
+      line-height: 1.32;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin: 26px 0 18px;
+    }
+    .audience-q-prefix {
+      color: var(--accent);
+    }
+    .audience-timer-big {
+      font-size: clamp(36px, 4.2vw, 56px);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .podium-card {
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+    }
+    .podium-card.first {
+      border-color: rgba(251, 191, 36, 0.65);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.18), rgba(15, 23, 42, 0.92));
+    }
+    @media (max-width: 820px) {
+      .podium-grid {
+        grid-template-columns: 1fr;
+      }
+      .audience-question-card {
+        padding: 26px 20px;
+        min-height: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="audience-shell">
+    <header class="header-bar">
+      <div class="brand">
+        <div class="brand-badge">KQ</div>
+        <div>
+          <div class="brand-title">KGEC Quiz — Audience Screen</div>
+          <div class="brand-sub">Live Questions Display · 30 Seconds Per Question</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span id="aud-phase-pill" class="pill pill-primary">Waiting</span>
+        <span id="aud-conn-pill" class="pill">Connecting…</span>
+      </div>
+    </header>
+
+    <!-- LOBBY: CLEAN WAITING SCREEN (QUESTIONS ONLY VIEW) -->
+    <section id="aud-lobby" class="card" style="text-align:center; padding: 64px 28px;">
+      <div class="pill pill-success" style="margin-bottom: 18px;">
+        <span class="pulse-dot"></span>
+        Audience View Ready
+      </div>
+      <h1 style="margin: 0 0 12px; font-size: clamp(30px, 4vw, 46px);">KGEC Live Quiz Contest</h1>
+      <p style="margin: 0 auto; max-width: 620px; color: var(--text-muted); font-size: 18px; line-height: 1.6;">
+        Waiting for the Quiz Master to start the quiz. Each question will appear on this screen for <strong>30 seconds</strong> and advance automatically.
+      </p>
+    </section>
+
+    <!-- ACTIVE QUESTION (ONLY QUESTION + 30s TIMER) -->
+    <section id="aud-question" class="card audience-question-card hidden">
+      <div>
+        <div class="timer-row">
+          <span id="aud-q-pill" class="pill pill-primary" style="font-size: 16px; padding: 8px 18px;">Question 1 / 15</span>
+          <span id="aud-timer-text" class="timer-seconds audience-timer-big">30.0s</span>
+        </div>
+        <div class="progress-track" style="height: 16px; margin-bottom: 10px;">
+          <div id="aud-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="aud-q-text" class="audience-question-title"></div>
+
+      <div style="padding-top:16px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 15px;">
+        Answer on your mobile device before the 30-second timer ends.
+      </div>
+    </section>
+
+    <!-- INTERMISSION (ONLY IF PAUSED BY QUIZ MASTER) -->
+    <section id="aud-review" class="card hidden" style="text-align:center; padding: 56px 24px;">
+      <div class="pill pill-warning" style="margin-bottom: 14px;">Time's Up</div>
+      <h1 id="aud-review-title" style="margin: 0 0 10px; font-size: 36px;">Stand By for Next Question…</h1>
+      <p style="margin: 0; color: var(--text-muted); font-size: 18px;">Answers are kept private for the Quiz Master.</p>
+    </section>
+
+    <!-- FINAL LEADERBOARD & WINNER ANNOUNCEMENT -->
+    <section id="aud-leaderboard" class="hidden">
+      <div id="aud-winner-banner" class="winner-banner"></div>
+      <div id="aud-podium" class="podium-grid"></div>
+      <div class="card">
+        <h2 style="margin: 0 0 14px; font-size: 22px;">Final Leaderboard</h2>
+        <div style="overflow-x: auto;">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Team Name</th>
+                <th>Participant</th>
+                <th>Correct</th>
+                <th>Score</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="aud-leaderboard-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/common.js"></script>
+  <script src="/questions.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: kgec-live-quiz
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: MASTER_PIN
+        value: KGEC2026
