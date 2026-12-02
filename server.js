@@ -280,6 +280,11 @@ function createQuizServer(options = {}) {
     res.json({ ok: true, state: store.getMasterState() });
   });
 
+  app.post('/api/master/audience-answers', requireMaster, (req, res) => {
+    store.setAudienceAnswerSheet(Boolean(req.body?.show));
+    res.json({ ok: true, state: store.getMasterState() });
+  });
+
   app.post('/api/master/reset', requireMaster, (req, res) => {
     store.resetQuiz();
     res.json({ ok: true, state: store.getMasterState() });

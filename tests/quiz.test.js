@@ -207,6 +207,24 @@ test('End-to-end quiz lifecycle: QR, join, hidden answers, expiry, leaderboard &
     await fetch(`${base}/api/state?participantId=${p1.participantId}&token=${p1.token}`)
   ).json();
   assert.equal(participantStillHidden.leaderboard, undefined);
+
+  // Master taps Show Answer Sheet on Audience -> audience gets all 15 Q&As, participant NEVER does
+  const showSheetRes = await fetch(`${base}/api/master/audience-answers`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-master-pin': masterPin },
+    body: JSON.stringify({ show: true }),
+  });
+  assert.equal(showSheetRes.status, 200);
+
+  const audSheetState = await (await fetch(`${base}/api/state?role=audience`)).json();
+  assert.equal(audSheetState.showAudienceAnswerSheet, true);
+  assert.equal(audSheetState.answerSheet.length, 15);
+  assert.match(audSheetState.answerSheet[0].answer, /KGEC/);
+
+  const participantNoSheet = await (
+    await fetch(`${base}/api/state?participantId=${p1.participantId}&token=${p1.token}`)
+  ).json();
+  assert.equal(participantNoSheet.answerSheet, undefined);
 });
 
 test('Default 30s timer, automatic question advance, and /questions audience page', async (t) => {

@@ -10,6 +10,8 @@
     review: document.getElementById('aud-review'),
     completed: document.getElementById('aud-completed'),
     leaderboard: document.getElementById('aud-leaderboard'),
+    answerSheet: document.getElementById('aud-answer-sheet'),
+    answerSheetList: document.getElementById('aud-answer-sheet-list'),
 
     qPill: document.getElementById('aud-q-pill'),
     timerText: document.getElementById('aud-timer-text'),
@@ -29,7 +31,7 @@
   let confettiShown = false;
 
   function showOnly(target) {
-    [els.lobby, els.question, els.review, els.completed, els.leaderboard].forEach((s) =>
+    [els.lobby, els.question, els.review, els.completed, els.leaderboard, els.answerSheet].forEach((s) =>
       s.classList.add('hidden')
     );
     target.classList.remove('hidden');
@@ -63,6 +65,27 @@
   function render() {
     if (!currentState) return;
     const phase = currentState.phase;
+
+    if (currentState.showAudienceAnswerSheet && Array.isArray(currentState.answerSheet)) {
+      confettiShown = false;
+      els.phasePill.textContent = 'Answer Sheet';
+      showOnly(els.answerSheet);
+      els.answerSheetList.innerHTML = currentState.answerSheet
+        .map(
+          (item) => `
+          <div style="padding:14px 16px; border-radius:14px; background:rgba(2,6,23,0.55); border:1px solid var(--border); margin-bottom:10px;">
+            <div style="font-size:17px; font-weight:800; line-height:1.45;">
+              <span style="color:var(--accent);">Q${item.id}.</span> ${escapeHtml(item.question)}
+            </div>
+            <div style="margin-top:8px; font-size:16px; font-weight:700; color:var(--success);">
+              Answer: ${escapeHtml(item.answer)}
+            </div>
+          </div>
+        `
+        )
+        .join('');
+      return;
+    }
 
     if (currentState.showAudienceLeaderboard && Array.isArray(currentState.leaderboard)) {
       const board = currentState.leaderboard;

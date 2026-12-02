@@ -17,7 +17,9 @@
     btnNext: document.getElementById('btn-next-step'),
     btnFinish: document.getElementById('btn-finish-quiz'),
     btnToggleAudienceBoard: document.getElementById('btn-toggle-audience-board'),
+    btnToggleAudienceSheet: document.getElementById('btn-toggle-audience-sheet'),
     btnStandingsShowAudience: document.getElementById('btn-standings-show-audience'),
+    btnSheetShowAudience: document.getElementById('btn-sheet-show-audience'),
     chkAutoAdvance: document.getElementById('chk-auto-advance'),
     btnToggleQr: document.getElementById('btn-toggle-qr'),
     btnExportCsv: document.getElementById('btn-export-csv'),
@@ -155,6 +157,18 @@
       els.btnToggleAudienceBoard.className = 'btn btn-primary';
       els.btnStandingsShowAudience.textContent = 'Show on /questions';
       els.btnStandingsShowAudience.className = 'btn btn-sm btn-primary';
+    }
+
+    if (masterState.showAudienceAnswerSheet) {
+      els.btnToggleAudienceSheet.textContent = '🙈 Hide Audience Answer Sheet';
+      els.btnToggleAudienceSheet.className = 'btn btn-danger';
+      els.btnSheetShowAudience.textContent = 'Hide on /questions';
+      els.btnSheetShowAudience.className = 'btn btn-sm btn-danger';
+    } else {
+      els.btnToggleAudienceSheet.textContent = '📄 Show Answer Sheet on Audience';
+      els.btnToggleAudienceSheet.className = 'btn';
+      els.btnSheetShowAudience.textContent = 'Show on /questions';
+      els.btnSheetShowAudience.className = 'btn btn-sm btn-primary';
     }
 
     if (phase === 'lobby') {
@@ -436,6 +450,23 @@
 
   els.btnToggleAudienceBoard.addEventListener('click', toggleAudienceLeaderboard);
   els.btnStandingsShowAudience.addEventListener('click', toggleAudienceLeaderboard);
+
+  async function toggleAudienceAnswerSheet() {
+    if (!masterState) return;
+    try {
+      const data = await api('/api/master/audience-answers', {
+        method: 'POST',
+        body: JSON.stringify({ show: !masterState.showAudienceAnswerSheet }),
+      });
+      masterState = data.state;
+      render();
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  els.btnToggleAudienceSheet.addEventListener('click', toggleAudienceAnswerSheet);
+  els.btnSheetShowAudience.addEventListener('click', toggleAudienceAnswerSheet);
 
   els.chkAutoAdvance.addEventListener('change', async () => {
     try {
