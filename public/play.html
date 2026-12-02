@@ -120,32 +120,14 @@
       <div id="review-my-status" style="padding: 12px 14px; border-radius: 12px; background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border); font-size: 14px;"></div>
     </section>
 
-    <!-- 5. FINAL LEADERBOARD & WINNER ANNOUNCEMENT -->
-    <section id="view-leaderboard" class="hidden">
-      <div id="winner-banner" class="winner-banner"></div>
-
-      <div id="my-result-card" class="card card-sm" style="margin-bottom: 18px;"></div>
-
-      <div class="card">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
-          <h2 style="margin: 0; font-size: 20px;">Final Leaderboard</h2>
-          <span class="pill pill-primary">15 Questions</span>
-        </div>
-        <div style="overflow-x: auto;">
-          <table class="leaderboard-table">
-            <thead>
-              <tr>
-                <th>Rank</th>
-                <th>Team</th>
-                <th>Player</th>
-                <th>Score</th>
-                <th>Time</th>
-              </tr>
-            </thead>
-            <tbody id="leaderboard-body"></tbody>
-          </table>
-        </div>
-      </div>
+    <!-- 5. QUIZ COMPLETED (RESULTS PRIVATE TO QUIZ MASTER) -->
+    <section id="view-leaderboard" class="card hidden" style="text-align: center; padding: 36px 24px;">
+      <div class="pill pill-success" style="margin-bottom: 14px;">Quiz Completed</div>
+      <h2 style="margin: 0 0 10px; font-size: 26px;">Thank You for Participating!</h2>
+      <p style="margin: 0 0 18px; color: var(--text-muted); font-size: 15px; line-height: 1.55;">
+        All 15 questions are complete. Final scores and the winner leaderboard are shown only on the Quiz Master console.
+      </p>
+      <div id="my-result-card" style="padding: 12px 14px; border-radius: 12px; background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border); font-size: 14px;"></div>
     </section>
   </div>
 

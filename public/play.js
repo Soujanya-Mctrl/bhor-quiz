@@ -46,6 +46,8 @@
   let lastQuestionIndex = -1;
   let autoFlushedForIndex = -1;
   let timerRaf = null;
+  let expirySyncTimer = null;
+  let wsOnline = false;
   let confettiShown = false;
 
   function loadSession() {
@@ -248,70 +250,7 @@
 
     if (phase === 'leaderboard') {
       showOnly(els.viewLeaderboard);
-      const board = currentState.leaderboard || [];
-      const winners = board.filter((entry) => entry.isWinner);
-
-      if (winners.length === 0) {
-        els.winnerBanner.innerHTML = `
-          <div class="winner-trophy">🏆</div>
-          <div class="winner-title">Quiz Completed</div>
-          <div class="winner-name">No Participants Recorded</div>
-        `;
-      } else if (winners.length === 1) {
-        const w = winners[0];
-        els.winnerBanner.innerHTML = `
-          <div class="winner-trophy">🏆</div>
-          <div class="winner-title">Quiz Champion</div>
-          <div class="winner-name">${escapeHtml(w.teamName)}</div>
-          <div class="winner-sub">${escapeHtml(w.name)} · <strong>${w.score} pts</strong> (${w.correctCount}/${w.totalQuestions} correct · ${formatMs(w.totalResponseTimeMs)})</div>
-        `;
-      } else {
-        els.winnerBanner.innerHTML = `
-          <div class="winner-trophy">🏆</div>
-          <div class="winner-title">Co-Champions</div>
-          <div class="winner-name">${winners.map((w) => escapeHtml(w.teamName)).join(' & ')}</div>
-          <div class="winner-sub"><strong>${winners[0].score} pts</strong> (${winners[0].correctCount}/${winners[0].totalQuestions} correct)</div>
-        `;
-      }
-
-      const meEntry = board.find((b) => b.id === session.participantId);
-      if (meEntry) {
-        els.myResultCard.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-            <div>
-              <div style="font-size:12px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Your Standing</div>
-              <div style="font-size:18px; font-weight:800; margin-top:2px;">#${meEntry.rank} · ${escapeHtml(meEntry.teamName)} (${escapeHtml(meEntry.name)})</div>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-size:22px; font-weight:900; color:var(--accent);">${meEntry.score} pts</div>
-              <div style="font-size:12px; color:var(--text-muted);">${meEntry.correctCount}/${meEntry.totalQuestions} correct · ${formatMs(meEntry.totalResponseTimeMs)}</div>
-            </div>
-          </div>
-        `;
-      } else {
-        els.myResultCard.innerHTML = '';
-      }
-
-      els.leaderboardBody.innerHTML = board
-        .map((row) => {
-          const rankClass = row.rank <= 3 ? `rank-${row.rank}` : '';
-          const highlight = row.id === session.participantId ? 'style="background: rgba(99,102,241,0.16);"' : '';
-          return `
-            <tr ${highlight}>
-              <td><span class="rank-badge ${rankClass}">${row.rank}</span></td>
-              <td><strong>${escapeHtml(row.teamName)}</strong>${row.isWinner ? ' 🏆' : ''}</td>
-              <td>${escapeHtml(row.name)}</td>
-              <td><strong>${row.score}</strong> <span style="font-size:12px;color:var(--text-muted);">(${row.correctCount}/${row.totalQuestions})</span></td>
-              <td style="font-size:13px;color:var(--text-muted);">${formatMs(row.totalResponseTimeMs)}</td>
-            </tr>
-          `;
-        })
-        .join('');
-
-      if (!confettiShown && board.length > 0) {
-        confettiShown = true;
-        launchConfetti();
-      }
+      els.myResultCard.innerHTML = `Submitted for <strong>${escapeHtml(session.teamName)}</strong> (${escapeHtml(session.name)}). Please wait for the Quiz Master to announce the results.`;
     }
   }
 
@@ -358,6 +297,23 @@
     submitCurrentAnswer(els.answerInput.value, currentState.currentIndex);
   });
 
+  function scheduleExpirySync(state) {
+    clearTimeout(expirySyncTimer);
+    if (state && state.phase === 'question_active' && state.questionEndsAt) {
+      const waitMs = Math.max(150, state.questionEndsAt - clock.now() + 180);
+      expirySyncTimer = setTimeout(() => {
+        fetchLatestState();
+      }, waitMs);
+    }
+  }
+
+  function applyState(state) {
+    clock.update(state.serverTime);
+    currentState = state;
+    scheduleExpirySync(state);
+    render();
+  }
+
   async function fetchLatestState() {
     try {
       const headers = {};
@@ -365,12 +321,10 @@
         headers['x-participant-id'] = session.participantId;
         headers['x-participant-token'] = session.token;
       }
-      const res = await fetch('/api/state', { headers });
+      const res = await fetch('/api/state', { headers, cache: 'no-store' });
       if (res.ok) {
         const state = await res.json();
-        clock.update(state.serverTime);
-        currentState = state;
-        render();
+        applyState(state);
       }
     } catch {
       // Ignore fallback fetch errors
@@ -388,15 +342,35 @@
           }
         : { type: 'hello', role: 'public' },
     onStatus: (online) => {
+      wsOnline = online;
       els.connPill.textContent = online ? 'Live' : 'Reconnecting…';
       els.connPill.className = online ? 'pill pill-success' : 'pill pill-warning';
       if (online) fetchLatestState();
     },
     onState: (state) => {
-      clock.update(state.serverTime);
-      currentState = state;
-      render();
+      applyState(state);
     },
+  });
+
+  // Safety sync: ensures phones advance automatically at 30s or after waking from sleep
+  setInterval(() => {
+    if (!currentState) {
+      fetchLatestState();
+      return;
+    }
+    const expired =
+      currentState.phase === 'question_active' &&
+      currentState.questionEndsAt &&
+      clock.now() >= currentState.questionEndsAt + 150;
+    if (!wsOnline || currentState.phase === 'lobby' || currentState.phase === 'question_review' || expired) {
+      fetchLatestState();
+    }
+  }, 1500);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      fetchLatestState();
+    }
   });
 
   fetchLatestState();

@@ -164,7 +164,7 @@ test('End-to-end quiz lifecycle: QR, join, hidden answers, expiry, leaderboard &
   });
   assert.equal(lateRes.status, 409);
 
-  // 7. Finish quiz and verify leaderboard + winner announcement
+  // 7. Finish quiz: public /api/state must NOT expose leaderboard or winner; only /api/master/state has it
   const finishRes = await fetch(`${base}/api/master/finish`, {
     method: 'POST',
     headers: { 'x-master-pin': masterPin },
@@ -174,12 +174,18 @@ test('End-to-end quiz lifecycle: QR, join, hidden answers, expiry, leaderboard &
   const finalRes = await fetch(`${base}/api/state`);
   const finalState = await finalRes.json();
   assert.equal(finalState.phase, 'leaderboard');
-  assert.equal(finalState.leaderboard[0].teamName, 'Team Alpha');
-  assert.equal(finalState.leaderboard[0].score, 10);
-  assert.equal(finalState.leaderboard[0].isWinner, true);
-  assert.equal(finalState.leaderboard[1].teamName, 'Team Beta');
-  assert.equal(finalState.leaderboard[1].score, 0);
-  assert.equal(finalState.leaderboard[1].isWinner, false);
+  assert.equal(finalState.leaderboard, undefined);
+
+  const finalMasterRes = await fetch(`${base}/api/master/state`, {
+    headers: { 'x-master-pin': masterPin },
+  });
+  const finalMasterState = await finalMasterRes.json();
+  assert.equal(finalMasterState.leaderboardPreview[0].teamName, 'Team Alpha');
+  assert.equal(finalMasterState.leaderboardPreview[0].score, 10);
+  assert.equal(finalMasterState.leaderboardPreview[0].isWinner, true);
+  assert.equal(finalMasterState.leaderboardPreview[1].teamName, 'Team Beta');
+  assert.equal(finalMasterState.leaderboardPreview[1].score, 0);
+  assert.equal(finalMasterState.leaderboardPreview[1].isWinner, false);
 });
 
 test('Default 30s timer, automatic question advance, and /questions audience page', async (t) => {
