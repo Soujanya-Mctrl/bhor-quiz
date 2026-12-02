@@ -82,7 +82,8 @@ function createQuizServer(options = {}) {
   }
 
   function broadcastState() {
-    const publicState = store.getPublicState();
+    const publicState = store.getPublicState(null, { isAudience: false });
+    const audienceState = store.getPublicState(null, { isAudience: true });
     const masterState = store.getMasterState();
 
     for (const client of clients) {
@@ -90,8 +91,10 @@ function createQuizServer(options = {}) {
       if (client.role === 'master' && client.authenticated) {
         client.ws.send(JSON.stringify({ type: 'master_state', payload: masterState }));
       } else if (client.role === 'participant' && client.participantId) {
-        const personalState = store.getPublicState(client.participantId);
+        const personalState = store.getPublicState(client.participantId, { isAudience: false });
         client.ws.send(JSON.stringify({ type: 'state', payload: personalState }));
+      } else if (client.role === 'stage') {
+        client.ws.send(JSON.stringify({ type: 'state', payload: audienceState }));
       } else {
         client.ws.send(JSON.stringify({ type: 'state', payload: publicState }));
       }
@@ -178,7 +181,7 @@ function createQuizServer(options = {}) {
     }
   });
 
-  // Public sanitized state (NEVER exposes answers)
+  // Public sanitized state (NEVER exposes answers; leaderboard only sent to audience when Master enables it)
   app.get('/api/state', (req, res) => {
     const participantId = req.headers['x-participant-id'] || req.query.participantId;
     const token = req.headers['x-participant-token'] || req.query.token;
@@ -186,7 +189,8 @@ function createQuizServer(options = {}) {
     if (participantId && token && store.authenticateParticipant(participantId, token)) {
       verifiedId = participantId;
     }
-    res.json(store.getPublicState(verifiedId));
+    const isAudience = req.query.role === 'audience' && !verifiedId;
+    res.json(store.getPublicState(verifiedId, { isAudience }));
   });
 
   // Participant join & submit
@@ -271,6 +275,11 @@ function createQuizServer(options = {}) {
     res.json({ ok: true, state: store.getMasterState() });
   });
 
+  app.post('/api/master/audience-leaderboard', requireMaster, (req, res) => {
+    store.setAudienceLeaderboard(Boolean(req.body?.show));
+    res.json({ ok: true, state: store.getMasterState() });
+  });
+
   app.post('/api/master/reset', requireMaster, (req, res) => {
     store.resetQuiz();
     res.json({ ok: true, state: store.getMasterState() });
@@ -322,7 +331,12 @@ function createQuizServer(options = {}) {
             }
           } else if (msg.role === 'stage') {
             client.role = 'stage';
-            ws.send(JSON.stringify({ type: 'state', payload: store.getPublicState() }));
+            ws.send(
+              JSON.stringify({
+                type: 'state',
+                payload: store.getPublicState(null, { isAudience: true }),
+              })
+            );
           }
         }
       } catch {

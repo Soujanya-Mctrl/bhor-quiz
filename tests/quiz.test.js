@@ -164,7 +164,7 @@ test('End-to-end quiz lifecycle: QR, join, hidden answers, expiry, leaderboard &
   });
   assert.equal(lateRes.status, 409);
 
-  // 7. Finish quiz: public /api/state must NOT expose leaderboard or winner; only /api/master/state has it
+  // 7. Finish quiz: leaderboard stays hidden on both participant and audience until Master enables it
   const finishRes = await fetch(`${base}/api/master/finish`, {
     method: 'POST',
     headers: { 'x-master-pin': masterPin },
@@ -176,6 +176,10 @@ test('End-to-end quiz lifecycle: QR, join, hidden answers, expiry, leaderboard &
   assert.equal(finalState.phase, 'leaderboard');
   assert.equal(finalState.leaderboard, undefined);
 
+  const audHiddenState = await (await fetch(`${base}/api/state?role=audience`)).json();
+  assert.equal(audHiddenState.leaderboard, undefined);
+
+  // Master still sees full leaderboard privately
   const finalMasterRes = await fetch(`${base}/api/master/state`, {
     headers: { 'x-master-pin': masterPin },
   });
@@ -186,6 +190,23 @@ test('End-to-end quiz lifecycle: QR, join, hidden answers, expiry, leaderboard &
   assert.equal(finalMasterState.leaderboardPreview[1].teamName, 'Team Beta');
   assert.equal(finalMasterState.leaderboardPreview[1].score, 0);
   assert.equal(finalMasterState.leaderboardPreview[1].isWinner, false);
+
+  // Master taps Show Leaderboard on Audience -> audience gets it, participant STILL does not
+  const showAudRes = await fetch(`${base}/api/master/audience-leaderboard`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-master-pin': masterPin },
+    body: JSON.stringify({ show: true }),
+  });
+  assert.equal(showAudRes.status, 200);
+
+  const audShownState = await (await fetch(`${base}/api/state?role=audience`)).json();
+  assert.equal(audShownState.leaderboard[0].teamName, 'Team Alpha');
+  assert.equal(audShownState.leaderboard[0].isWinner, true);
+
+  const participantStillHidden = await (
+    await fetch(`${base}/api/state?participantId=${p1.participantId}&token=${p1.token}`)
+  ).json();
+  assert.equal(participantStillHidden.leaderboard, undefined);
 });
 
 test('Default 30s timer, automatic question advance, and /questions audience page', async (t) => {

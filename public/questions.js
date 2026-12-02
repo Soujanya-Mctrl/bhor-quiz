@@ -8,6 +8,7 @@
     lobby: document.getElementById('aud-lobby'),
     question: document.getElementById('aud-question'),
     review: document.getElementById('aud-review'),
+    completed: document.getElementById('aud-completed'),
     leaderboard: document.getElementById('aud-leaderboard'),
 
     qPill: document.getElementById('aud-q-pill'),
@@ -28,7 +29,9 @@
   let confettiShown = false;
 
   function showOnly(target) {
-    [els.lobby, els.question, els.review, els.leaderboard].forEach((s) => s.classList.add('hidden'));
+    [els.lobby, els.question, els.review, els.completed, els.leaderboard].forEach((s) =>
+      s.classList.add('hidden')
+    );
     target.classList.remove('hidden');
   }
 
@@ -61,6 +64,74 @@
     if (!currentState) return;
     const phase = currentState.phase;
 
+    if (currentState.showAudienceLeaderboard && Array.isArray(currentState.leaderboard)) {
+      const board = currentState.leaderboard;
+      els.phasePill.textContent = 'Winner & Leaderboard';
+      showOnly(els.leaderboard);
+      const winners = board.filter((b) => b.isWinner);
+
+      if (winners.length === 0) {
+        els.winnerBanner.innerHTML = `
+          <div class="winner-trophy">🏆</div>
+          <div class="winner-title">Quiz Complete</div>
+          <div class="winner-name">No Submissions Recorded</div>
+        `;
+      } else if (winners.length === 1) {
+        const w = winners[0];
+        els.winnerBanner.innerHTML = `
+          <div class="winner-trophy">🏆</div>
+          <div class="winner-title">Winner Announcement</div>
+          <div class="winner-name">${escapeHtml(w.teamName)}</div>
+          <div class="winner-sub">${escapeHtml(w.name)} · <strong>${w.score} Points</strong> (${w.correctCount}/${w.totalQuestions} correct in ${formatMs(w.totalResponseTimeMs)})</div>
+        `;
+      } else {
+        els.winnerBanner.innerHTML = `
+          <div class="winner-trophy">🏆</div>
+          <div class="winner-title">Co-Champions</div>
+          <div class="winner-name">${winners.map((w) => escapeHtml(w.teamName)).join(' & ')}</div>
+          <div class="winner-sub"><strong>${winners[0].score} Points</strong> (${winners[0].correctCount}/${winners[0].totalQuestions} correct)</div>
+        `;
+      }
+
+      const top3 = board.slice(0, 3);
+      els.podium.innerHTML = top3
+        .map((row, idx) => {
+          const medal = idx === 0 ? '🥇 1st Place' : idx === 1 ? '🥈 2nd Place' : '🥉 3rd Place';
+          return `
+            <div class="podium-card ${idx === 0 ? 'first' : ''}">
+              <div style="font-size:13px; font-weight:800; color:var(--text-muted);">${medal}</div>
+              <div style="font-size:22px; font-weight:900; margin:8px 0 4px;">${escapeHtml(row.teamName)}</div>
+              <div style="font-size:14px; color:var(--text-muted); margin-bottom:10px;">${escapeHtml(row.name)}</div>
+              <div style="font-size:24px; font-weight:900; color:var(--accent);">${row.score} pts</div>
+              <div style="font-size:12px; color:var(--text-muted);">${row.correctCount}/${row.totalQuestions} · ${formatMs(row.totalResponseTimeMs)}</div>
+            </div>
+          `;
+        })
+        .join('');
+
+      els.leaderboardBody.innerHTML = board
+        .map((row) => {
+          const rankClass = row.rank <= 3 ? `rank-${row.rank}` : '';
+          return `
+            <tr>
+              <td><span class="rank-badge ${rankClass}">${row.rank}</span></td>
+              <td><strong>${escapeHtml(row.teamName)}</strong>${row.isWinner ? ' 🏆' : ''}</td>
+              <td>${escapeHtml(row.name)}</td>
+              <td>${row.correctCount} / ${row.totalQuestions}</td>
+              <td><strong>${row.score}</strong></td>
+              <td style="color:var(--text-muted);">${formatMs(row.totalResponseTimeMs)}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      if (!confettiShown && board.length > 0) {
+        confettiShown = true;
+        launchConfetti();
+      }
+      return;
+    }
+
     if (phase === 'lobby') {
       confettiShown = false;
       els.phasePill.textContent = 'Waiting';
@@ -87,8 +158,9 @@
     }
 
     if (phase === 'leaderboard') {
+      confettiShown = false;
       els.phasePill.textContent = 'Quiz Completed';
-      showOnly(els.leaderboard);
+      showOnly(els.completed);
     }
   }
 
@@ -111,7 +183,7 @@
 
   async function fetchLatestState() {
     try {
-      const res = await fetch('/api/state', { cache: 'no-store' });
+      const res = await fetch('/api/state?role=audience', { cache: 'no-store' });
       if (res.ok) {
         const state = await res.json();
         applyState(state);

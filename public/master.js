@@ -16,6 +16,8 @@
     btnStart: document.getElementById('btn-start-quiz'),
     btnNext: document.getElementById('btn-next-step'),
     btnFinish: document.getElementById('btn-finish-quiz'),
+    btnToggleAudienceBoard: document.getElementById('btn-toggle-audience-board'),
+    btnStandingsShowAudience: document.getElementById('btn-standings-show-audience'),
     chkAutoAdvance: document.getElementById('chk-auto-advance'),
     btnToggleQr: document.getElementById('btn-toggle-qr'),
     btnExportCsv: document.getElementById('btn-export-csv'),
@@ -143,6 +145,18 @@
     els.btnNext.classList.toggle('hidden', phase !== 'question_active' && phase !== 'question_review');
     els.btnFinish.classList.toggle('hidden', phase === 'lobby' || phase === 'leaderboard');
 
+    if (masterState.showAudienceLeaderboard) {
+      els.btnToggleAudienceBoard.textContent = '🙈 Hide Audience Leaderboard';
+      els.btnToggleAudienceBoard.className = 'btn btn-danger';
+      els.btnStandingsShowAudience.textContent = 'Hide on /questions';
+      els.btnStandingsShowAudience.className = 'btn btn-sm btn-danger';
+    } else {
+      els.btnToggleAudienceBoard.textContent = '🏆 Show Leaderboard on Audience';
+      els.btnToggleAudienceBoard.className = 'btn btn-primary';
+      els.btnStandingsShowAudience.textContent = 'Show on /questions';
+      els.btnStandingsShowAudience.className = 'btn btn-sm btn-primary';
+    }
+
     if (phase === 'lobby') {
       confettiShown = false;
       els.phasePill.textContent = 'Lobby';
@@ -268,11 +282,15 @@
         els.winnerCard.innerHTML = `<div class="winner-trophy">🏆</div><div class="winner-name">No Participants</div>`;
       } else {
         const w = winners[0];
+        const audienceBadge = masterState.showAudienceLeaderboard
+          ? `<div class="pill pill-success" style="margin-top:12px;">Visible on Audience Screen (/questions)</div>`
+          : `<div class="pill pill-warning" style="margin-top:12px;">Hidden from Audience & Participants · Tap "Show Leaderboard on Audience" to display</div>`;
         els.winnerCard.innerHTML = `
           <div class="winner-trophy">🏆</div>
-          <div class="winner-title">${winners.length > 1 ? 'Co-Champions' : 'Winner Announced'}</div>
+          <div class="winner-title">${winners.length > 1 ? 'Co-Champions' : 'Winner Announced (Quiz Master View)'}</div>
           <div class="winner-name">${winners.map((x) => escapeHtml(x.teamName)).join(' & ')}</div>
           <div class="winner-sub">${escapeHtml(w.name)} · <strong>${w.score} pts</strong> (${w.correctCount}/${w.totalQuestions} correct · ${formatMs(w.totalResponseTimeMs)})</div>
+          ${audienceBadge}
         `;
       }
       if (!confettiShown && board.length > 0) {
@@ -401,6 +419,23 @@
       alert(err.message);
     }
   });
+
+  async function toggleAudienceLeaderboard() {
+    if (!masterState) return;
+    try {
+      const data = await api('/api/master/audience-leaderboard', {
+        method: 'POST',
+        body: JSON.stringify({ show: !masterState.showAudienceLeaderboard }),
+      });
+      masterState = data.state;
+      render();
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  els.btnToggleAudienceBoard.addEventListener('click', toggleAudienceLeaderboard);
+  els.btnStandingsShowAudience.addEventListener('click', toggleAudienceLeaderboard);
 
   els.chkAutoAdvance.addEventListener('change', async () => {
     try {

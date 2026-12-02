@@ -52,7 +52,8 @@
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
             <button id="btn-start-quiz" class="btn btn-success">▶ Start Quiz</button>
             <button id="btn-next-step" class="btn btn-primary hidden">Next Question →</button>
-            <button id="btn-finish-quiz" class="btn btn-sm hidden">🏆 Announce Winner Now</button>
+            <button id="btn-finish-quiz" class="btn btn-sm hidden">Finish Quiz Now</button>
+            <button id="btn-toggle-audience-board" class="btn btn-primary">🏆 Show Leaderboard on Audience</button>
             <label style="display:inline-flex; align-items:center; gap:8px; font-size:14px; cursor:pointer; padding: 6px 10px; border-radius: 10px; background: rgba(2,6,23,0.45); border: 1px solid var(--border);">
               <input id="chk-auto-advance" type="checkbox" checked />
               <span>Auto-Advance after 30s</span>
@@ -151,9 +152,12 @@
         <!-- RIGHT COLUMN: LIVE LEADERBOARD + QUESTION SHEET -->
         <div>
           <section class="card" style="margin-bottom: 20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom: 12px;">
               <h2 style="margin: 0; font-size: 18px;">Live Standings</h2>
-              <span class="pill">10 pts / correct</span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="pill">10 pts / correct</span>
+                <button id="btn-standings-show-audience" class="btn btn-sm btn-primary" type="button">Show on /questions</button>
+              </div>
             </div>
             <div style="overflow-x:auto;">
               <table class="leaderboard-table">
