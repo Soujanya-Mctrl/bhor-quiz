@@ -2,136 +2,138 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KGEC Quiz Contest — Join & Play</title>
-  <link rel="stylesheet" href="/styles.css?v=4" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KGEC Quiz Contest | Join & Play</title>
+  <link rel="stylesheet" href="/styles.css?v=9" />
 </head>
 <body>
-  <canvas id="confetti-canvas"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
   <div class="container container-narrow">
     <header class="header-bar">
       <div class="brand">
-        <div class="brand-badge">KQ</div>
+        <img class="brand-logo" src="/assets/bhor-logo-white.webp" width="64" height="40" alt="Bhor ’26" />
         <div>
           <div class="brand-title">KGEC Live Quiz</div>
           <div class="brand-sub">15 Questions · 30s Each</div>
         </div>
       </div>
-      <div id="conn-pill" class="pill">Connecting…</div>
+      <div id="conn-pill" class="pill connection">Connecting…</div>
     </header>
 
-    <!-- 1. JOIN FORM -->
-    <section id="view-join" class="card">
-      <div class="pill pill-primary" style="margin-bottom: 12px;">QR Contest Entry</div>
-      <h1 style="margin: 0 0 8px; font-size: 26px;">Enter the Quiz Contest</h1>
-      <p style="margin: 0 0 20px; color: var(--text-muted); font-size: 14px; line-height: 1.5;">
-        Enter your name and team name to join the waiting room before the Quiz Master starts the session.
-      </p>
+    <main>
 
-      <div id="join-error" class="error-text hidden"></div>
+      <!-- 1. JOIN FORM -->
+      <section id="view-join" class="card">
+        <h1 style="margin: 0 0 8px; font-size: 26px;">Join the quiz</h1>
+        <p style="margin: 0 0 20px; color: var(--text-muted); font-size: 14px; line-height: 1.5;">
+          Enter your name and team name to join the waiting room before the Quiz Master starts the session.
+        </p>
 
-      <form id="join-form">
-        <div class="field">
-          <label for="input-name">Your Name</label>
-          <input id="input-name" class="input" type="text" placeholder="e.g. Anubhab Mondal" maxlength="60" required autocomplete="name" />
+        <div id="join-error" class="error-text hidden"></div>
+
+        <form id="join-form">
+          <div class="field">
+            <label for="input-name">Your Name</label>
+            <input id="input-name" class="input" type="text" placeholder="e.g. Anubhab Mondal" maxlength="60" required autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="input-team">Team Name</label>
+            <input id="input-team" class="input" type="text" placeholder="e.g. Team RCB" maxlength="60" required />
+          </div>
+          <button id="join-btn" class="btn btn-primary btn-lg" type="submit">Join quiz</button>
+        </form>
+      </section>
+
+      <!-- 2. WAITING LOBBY -->
+      <section id="view-lobby" class="card hidden">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px;">
+          <div class="pill pill-success">
+            <span class="pulse-dot"></span>
+            In Lobby
+          </div>
+          <div id="lobby-player-badge" class="pill"></div>
         </div>
-        <div class="field">
-          <label for="input-team">Team Name</label>
-          <input id="input-team" class="input" type="text" placeholder="e.g. Team RCB" maxlength="60" required />
+
+        <h2 style="margin: 0 0 8px; font-size: 24px;">Waiting for Quiz Master…</h2>
+        <p style="margin: 0 0 18px; color: var(--text-muted); font-size: 14px; line-height: 1.5;">
+          Keep this page open. As soon as the Quiz Master taps <strong>Start Quiz</strong>, Question 1 will appear with a 30-second timer and advance automatically.
+        </p>
+
+        <div style="padding: 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border);">
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted);">
+            <span>Contestants Joined</span>
+            <strong id="lobby-count" style="color: var(--accent);">0</strong>
+          </div>
+          <div id="lobby-teams" class="team-chips"></div>
         </div>
-        <button id="join-btn" class="btn btn-primary btn-lg" type="submit">Join Quiz Lobby →</button>
-      </form>
-    </section>
+      </section>
 
-    <!-- 2. WAITING LOBBY -->
-    <section id="view-lobby" class="card hidden">
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px;">
-        <div class="pill pill-success">
-          <span class="pulse-dot"></span>
-          In Lobby
+      <!-- 3. ACTIVE QUESTION (15 SECONDS) -->
+      <section id="view-question" class="card hidden">
+        <div class="timer-row">
+          <span id="q-number-pill" class="pill pill-primary">Question 1 / 15</span>
+          <span id="q-timer-text" class="timer-seconds">30.0s</span>
         </div>
-        <div id="lobby-player-badge" class="pill"></div>
-      </div>
 
-      <h2 style="margin: 0 0 8px; font-size: 24px;">Waiting for Quiz Master…</h2>
-      <p style="margin: 0 0 18px; color: var(--text-muted); font-size: 14px; line-height: 1.5;">
-        Keep this page open. As soon as the Quiz Master taps <strong>Start Quiz</strong>, Question 1 will appear with a 30-second timer and advance automatically.
-      </p>
-
-      <div style="padding: 14px; border-radius: 14px; background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border);">
-        <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted);">
-          <span>Contestants Joined</span>
-          <strong id="lobby-count" style="color: var(--accent);">0</strong>
+        <div class="progress-track">
+          <div id="q-progress-fill" class="progress-fill"></div>
         </div>
-        <div id="lobby-teams" class="team-chips"></div>
-      </div>
-    </section>
 
-    <!-- 3. ACTIVE QUESTION (15 SECONDS) -->
-    <section id="view-question" class="card hidden">
-      <div class="timer-row">
-        <span id="q-number-pill" class="pill pill-primary">Question 1 / 15</span>
-        <span id="q-timer-text" class="timer-seconds">30.0s</span>
-      </div>
+        <h2 id="q-text" style="margin: 0 0 20px; font-size: 21px; line-height: 1.45;"></h2>
 
-      <div class="progress-track">
-        <div id="q-progress-fill" class="progress-fill"></div>
-      </div>
+        <div id="answer-error" class="error-text hidden"></div>
 
-      <h2 id="q-text" style="margin: 0 0 20px; font-size: 21px; line-height: 1.45;"></h2>
+        <form id="answer-form">
+          <div class="field">
+            <label for="answer-input">Your Answer (hidden from other teams)</label>
+            <input
+              id="answer-input"
+              class="input"
+              type="text"
+              placeholder="Type your answer quickly…"
+              maxlength="200"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+            />
+          </div>
+          <button id="submit-answer-btn" class="btn btn-primary btn-lg" type="submit">
+            Submit Answer
+          </button>
+        </form>
 
-      <div id="answer-error" class="error-text hidden"></div>
-
-      <form id="answer-form">
-        <div class="field">
-          <label for="answer-input">Your Answer (hidden from other teams)</label>
-          <input
-            id="answer-input"
-            class="input"
-            type="text"
-            placeholder="Type your answer quickly…"
-            maxlength="200"
-            autocomplete="off"
-            autocorrect="off"
-            spellcheck="false"
-          />
+        <div id="submitted-banner" class="hidden" style="margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.45); font-size: 14px;">
+          ✓ Answer recorded: <strong id="submitted-preview"></strong>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+            You can update and re-submit until the 30-second timer hits 0.
+          </div>
         </div>
-        <button id="submit-answer-btn" class="btn btn-primary btn-lg" type="submit">
-          Submit Answer
-        </button>
-      </form>
+      </section>
 
-      <div id="submitted-banner" class="hidden" style="margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.45); font-size: 14px;">
-        ✓ Answer recorded: <strong id="submitted-preview"></strong>
-        <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
-          You can update and re-submit until the 30-second timer hits 0.
-        </div>
-      </div>
-    </section>
+      <!-- 4. BETWEEN QUESTIONS (TIME UP / HIDDEN ANSWERS) -->
+      <section id="view-review" class="card hidden" style="text-align: center;">
+        <div class="pill pill-warning" style="margin-bottom: 14px;">Time's Up</div>
+        <h2 id="review-title" style="margin: 0 0 10px; font-size: 24px;">Answers Locked!</h2>
+        <p style="margin: 0 0 18px; color: var(--text-muted); font-size: 14px; line-height: 1.5;">
+          Answers are kept hidden and only visible to the Quiz Master. Get ready for the next question!
+        </p>
+        <div id="review-my-status" style="padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); font-size: 14px;"></div>
+      </section>
 
-    <!-- 4. BETWEEN QUESTIONS (TIME UP / HIDDEN ANSWERS) -->
-    <section id="view-review" class="card hidden" style="text-align: center;">
-      <div class="pill pill-warning" style="margin-bottom: 14px;">Time's Up</div>
-      <h2 id="review-title" style="margin: 0 0 10px; font-size: 24px;">Answers Locked!</h2>
-      <p style="margin: 0 0 18px; color: var(--text-muted); font-size: 14px; line-height: 1.5;">
-        Answers are kept hidden and only visible to the Quiz Master. Get ready for the next question!
-      </p>
-      <div id="review-my-status" style="padding: 12px 14px; border-radius: 12px; background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border); font-size: 14px;"></div>
-    </section>
-
-    <!-- 5. QUIZ COMPLETED (RESULTS PRIVATE TO QUIZ MASTER) -->
-    <section id="view-leaderboard" class="card hidden" style="text-align: center; padding: 36px 24px;">
-      <div class="pill pill-success" style="margin-bottom: 14px;">Quiz Completed</div>
-      <h2 style="margin: 0 0 10px; font-size: 26px;">Thank You for Participating!</h2>
-      <p style="margin: 0 0 18px; color: var(--text-muted); font-size: 15px; line-height: 1.55;">
-        All 15 questions are complete. Final scores and the winner leaderboard are shown only on the Quiz Master console.
-      </p>
-      <div id="my-result-card" style="padding: 12px 14px; border-radius: 12px; background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border); font-size: 14px;"></div>
-    </section>
+      <!-- 5. QUIZ COMPLETED (RESULTS PRIVATE TO QUIZ MASTER) -->
+      <section id="view-leaderboard" class="card hidden" style="text-align: center; padding: 36px 24px;">
+        <div class="pill pill-success" style="margin-bottom: 14px;">Quiz Completed</div>
+        <h2 style="margin: 0 0 10px; font-size: 26px;">Thank You for Participating!</h2>
+        <p style="margin: 0 0 18px; color: var(--text-muted); font-size: 15px; line-height: 1.55;">
+          All 15 questions are complete. Final scores and the winner leaderboard are shown only on the Quiz Master console.
+        </p>
+        <div id="my-result-card" style="padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); font-size: 14px;"></div>
+      </section>
+    </main>
   </div>
 
-  <script src="/common.js"></script>
+  <script src="/common.js?v=6"></script>
   <script src="/play.js"></script>
 </body>
 </html>

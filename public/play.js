@@ -344,7 +344,7 @@
     onStatus: (online) => {
       wsOnline = online;
       els.connPill.textContent = online ? 'Live' : 'Reconnecting…';
-      els.connPill.className = online ? 'pill pill-success' : 'pill pill-warning';
+      els.connPill.className = online ? 'pill connection pill-success' : 'pill connection pill-warning';
       if (online) fetchLatestState();
     },
     onState: (state) => {

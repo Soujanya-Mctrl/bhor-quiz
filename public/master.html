@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KGEC Quiz Contest — Quiz Master Console</title>
-  <link rel="stylesheet" href="/styles.css?v=4" />
+  <title>KGEC Quiz Contest | Quiz Master Console</title>
+  <link rel="stylesheet" href="/styles.css?v=9" />
 </head>
 <body>
-  <canvas id="confetti-canvas"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
   <div class="container">
     <header class="header-bar">
       <div class="brand">
-        <div class="brand-badge">QM</div>
+        <img class="brand-logo" src="/assets/bhor-logo-white.webp" width="64" height="40" alt="Bhor ’26" />
         <div>
           <div class="brand-title">Quiz Master Console</div>
           <div class="brand-sub">Private Controls · Official Answers Visible Only Here</div>
@@ -20,10 +20,10 @@
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <span id="master-phase-pill" class="pill pill-primary">Locked</span>
-        <span id="master-conn-pill" class="pill">Offline</span>
-        <a href="/questions" target="_blank" class="btn btn-sm btn-primary">Audience Questions ↗</a>
-        <a href="/qr" target="_blank" class="btn btn-sm">QR Join Page ↗</a>
-        <a href="/" target="_blank" class="btn btn-sm">Mobile Play ↗</a>
+        <span id="master-conn-pill" class="pill connection">Offline</span>
+        <a href="/questions" target="_blank" class="btn btn-sm btn-primary">Audience questions</a>
+        <a href="/qr" target="_blank" class="btn btn-sm">QR join page</a>
+        <a href="/" target="_blank" class="btn btn-sm">Participant page</a>
       </div>
     </header>
 
@@ -50,11 +50,11 @@
       <section class="card card-sm" style="margin-bottom: 20px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;">
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-            <button id="btn-start-quiz" class="btn btn-success">▶ Start Quiz</button>
-            <button id="btn-next-step" class="btn btn-primary hidden">Next Question →</button>
+            <button id="btn-start-quiz" class="btn btn-success">Start quiz</button>
+            <button id="btn-next-step" class="btn btn-primary hidden">Next question</button>
             <button id="btn-finish-quiz" class="btn btn-sm hidden">Finish Quiz Now</button>
-            <button id="btn-toggle-audience-board" class="btn btn-primary">🏆 Show Leaderboard on Audience</button>
-            <button id="btn-toggle-audience-sheet" class="btn">📄 Show Answer Sheet on Audience</button>
+            <button id="btn-toggle-audience-board" class="btn btn-primary">Show audience leaderboard</button>
+            <button id="btn-toggle-audience-sheet" class="btn">Show audience answer sheet</button>
             <label style="display:inline-flex; align-items:center; gap:8px; font-size:14px; cursor:pointer; padding: 6px 10px; border-radius: 10px; background: rgba(2,6,23,0.45); border: 1px solid var(--border);">
               <input id="chk-auto-advance" type="checkbox" checked />
               <span>Auto-Advance after 30s</span>
@@ -71,7 +71,7 @@
 
       <!-- QR CODE & JOIN LINK PANEL -->
       <section id="qr-panel" class="card" style="margin-bottom: 20px;">
-        <div style="display:grid; grid-template-columns: 220px 1fr; gap:24px; align-items:center;">
+        <div class="master-qr-grid">
           <div style="text-align:center;">
             <div class="qr-frame" style="width: 200px; height: 200px;">
               <img id="master-qr-img" alt="Contest QR Code" />
@@ -84,7 +84,7 @@
               Project <a href="/qr" target="_blank">/qr</a> for participants to scan and join on mobile (<a href="/" target="_blank">/</a>), and project <a href="/questions" target="_blank">/questions</a> as the main Audience Questions screen!
             </p>
             <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:end;">
-              <div class="field" style="flex:1; min-width: 240px; margin-bottom:0;">
+              <div class="field join-url-field">
                 <label for="join-url-input">QR Target URL (LAN IP or Tunnel URL)</label>
                 <input id="join-url-input" class="input" type="text" placeholder="http://10.x.x.x:3000" />
               </div>
@@ -191,7 +191,7 @@
     </main>
   </div>
 
-  <script src="/common.js"></script>
+  <script src="/common.js?v=6"></script>
   <script src="/master.js"></script>
 </body>
 </html>

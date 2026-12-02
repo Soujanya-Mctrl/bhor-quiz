@@ -5,6 +5,7 @@
   const els = {
     phasePill: document.getElementById('aud-phase-pill'),
     connPill: document.getElementById('aud-conn-pill'),
+    flight: document.querySelector('.audience-flight'),
     lobby: document.getElementById('aud-lobby'),
     question: document.getElementById('aud-question'),
     review: document.getElementById('aud-review'),
@@ -29,12 +30,34 @@
   let expirySyncTimer = null;
   let wsOnline = false;
   let confettiShown = false;
+  let visibleSection = null;
+  const butterflies = [...els.flight.querySelectorAll('video')];
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const setRaysActive = window.createAudienceRays(document.getElementById('audience-rays'));
+  butterflies[1].playbackRate = 1.1;
+
+  function syncButterflies() {
+    const flying = visibleSection === els.lobby && !motionPreference.matches && !document.hidden;
+    els.flight.classList.toggle('is-flying', flying);
+    for (const butterfly of butterflies) {
+      if (flying) butterfly.play().catch(() => {});
+      else butterfly.pause();
+    }
+  }
 
   function showOnly(target) {
+    if (visibleSection === target) return;
+    if (target === els.lobby) {
+      for (const butterfly of butterflies) {
+        if (butterfly.currentTime > 0) butterfly.currentTime = 0;
+      }
+    }
     [els.lobby, els.question, els.review, els.completed, els.leaderboard, els.answerSheet].forEach((s) =>
-      s.classList.add('hidden')
+      s.classList.toggle('hidden', s !== target)
     );
-    target.classList.remove('hidden');
+    visibleSection = target;
+    setRaysActive(target === els.lobby);
+    syncButterflies();
   }
 
   function startTimerLoop() {
@@ -73,14 +96,10 @@
       els.answerSheetList.innerHTML = currentState.answerSheet
         .map(
           (item) => `
-          <div style="padding:14px 16px; border-radius:14px; background:rgba(2,6,23,0.55); border:1px solid var(--border); margin-bottom:10px;">
-            <div style="font-size:17px; font-weight:800; line-height:1.45;">
-              <span style="color:var(--accent);">Q${item.id}.</span> ${escapeHtml(item.question)}
-            </div>
-            <div style="margin-top:8px; font-size:16px; font-weight:700; color:var(--success);">
-              Answer: ${escapeHtml(item.answer)}
-            </div>
-          </div>
+          <article class="answer-sheet-row">
+            <h2>${item.id}. ${escapeHtml(item.question)}</h2>
+            <p>Answer: ${escapeHtml(item.answer)}</p>
+          </article>
         `
         )
         .join('');
@@ -89,28 +108,24 @@
 
     if (currentState.showAudienceLeaderboard && Array.isArray(currentState.leaderboard)) {
       const board = currentState.leaderboard;
-      els.phasePill.textContent = 'Winner & Leaderboard';
+      els.phasePill.textContent = 'Results published';
       showOnly(els.leaderboard);
       const winners = board.filter((b) => b.isWinner);
 
       if (winners.length === 0) {
         els.winnerBanner.innerHTML = `
-          <div class="winner-trophy">🏆</div>
-          <div class="winner-title">Quiz Complete</div>
-          <div class="winner-name">No Submissions Recorded</div>
+          <div class="winner-name">No submissions recorded</div>
         `;
       } else if (winners.length === 1) {
         const w = winners[0];
         els.winnerBanner.innerHTML = `
-          <div class="winner-trophy">🏆</div>
-          <div class="winner-title">Winner Announcement</div>
+          <div class="winner-title">Winning team</div>
           <div class="winner-name">${escapeHtml(w.teamName)}</div>
           <div class="winner-sub">${escapeHtml(w.name)} · <strong>${w.score} Points</strong> (${w.correctCount}/${w.totalQuestions} correct in ${formatMs(w.totalResponseTimeMs)})</div>
         `;
       } else {
         els.winnerBanner.innerHTML = `
-          <div class="winner-trophy">🏆</div>
-          <div class="winner-title">Co-Champions</div>
+          <div class="winner-title">Joint winners</div>
           <div class="winner-name">${winners.map((w) => escapeHtml(w.teamName)).join(' & ')}</div>
           <div class="winner-sub"><strong>${winners[0].score} Points</strong> (${winners[0].correctCount}/${winners[0].totalQuestions} correct)</div>
         `;
@@ -119,10 +134,10 @@
       const top3 = board.slice(0, 3);
       els.podium.innerHTML = top3
         .map((row, idx) => {
-          const medal = idx === 0 ? '🥇 1st Place' : idx === 1 ? '🥈 2nd Place' : '🥉 3rd Place';
+          const place = ['1st place', '2nd place', '3rd place'][idx];
           return `
             <div class="podium-card ${idx === 0 ? 'first' : ''}">
-              <div style="font-size:13px; font-weight:800; color:var(--text-muted);">${medal}</div>
+              <div class="winner-title">${place}</div>
               <div style="font-size:22px; font-weight:900; margin:8px 0 4px;">${escapeHtml(row.teamName)}</div>
               <div style="font-size:14px; color:var(--text-muted); margin-bottom:10px;">${escapeHtml(row.name)}</div>
               <div style="font-size:24px; font-weight:900; color:var(--accent);">${row.score} pts</div>
@@ -138,7 +153,7 @@
           return `
             <tr>
               <td><span class="rank-badge ${rankClass}">${row.rank}</span></td>
-              <td><strong>${escapeHtml(row.teamName)}</strong>${row.isWinner ? ' 🏆' : ''}</td>
+              <td><strong>${escapeHtml(row.teamName)}</strong>${row.isWinner ? ' (winner)' : ''}</td>
               <td>${escapeHtml(row.name)}</td>
               <td>${row.correctCount} / ${row.totalQuestions}</td>
               <td><strong>${row.score}</strong></td>
@@ -157,32 +172,32 @@
 
     if (phase === 'lobby') {
       confettiShown = false;
-      els.phasePill.textContent = 'Waiting';
+      els.phasePill.textContent = 'Waiting to start';
       showOnly(els.lobby);
       return;
     }
 
     if (phase === 'question_active' && currentState.currentQuestion) {
       const q = currentState.currentQuestion;
-      els.phasePill.textContent = `Question ${q.number} / ${currentState.totalQuestions}`;
+      els.phasePill.textContent = 'In progress';
       showOnly(els.question);
       els.qPill.textContent = `Question ${q.number} / ${currentState.totalQuestions}`;
-      els.qText.innerHTML = `<span class="audience-q-prefix">Question ${q.number} :</span> ${escapeHtml(q.text)}`;
+      els.qText.textContent = q.text;
       startTimerLoop();
       return;
     }
 
     if (phase === 'question_review') {
       const qNum = currentState.currentQuestion ? currentState.currentQuestion.number : currentState.currentIndex + 1;
-      els.phasePill.textContent = `Q${qNum} Complete`;
+      els.phasePill.textContent = 'Between questions';
       showOnly(els.review);
-      els.reviewTitle.textContent = `Question ${qNum} of ${currentState.totalQuestions} Complete`;
+      els.reviewTitle.textContent = `Question ${qNum} of ${currentState.totalQuestions} complete`;
       return;
     }
 
     if (phase === 'leaderboard') {
       confettiShown = false;
-      els.phasePill.textContent = 'Quiz Completed';
+      els.phasePill.textContent = 'Results pending';
       showOnly(els.completed);
     }
   }
@@ -204,6 +219,8 @@
     render();
   }
 
+  motionPreference.addEventListener('change', syncButterflies);
+
   async function fetchLatestState() {
     try {
       const res = await fetch('/api/state?role=audience', { cache: 'no-store' });
@@ -220,8 +237,8 @@
     getHelloPayload: () => ({ type: 'hello', role: 'stage' }),
     onStatus: (online) => {
       wsOnline = online;
-      els.connPill.textContent = online ? 'Live' : 'Reconnecting…';
-      els.connPill.className = online ? 'pill pill-success' : 'pill pill-warning';
+      els.connPill.textContent = online ? 'Connected' : 'Reconnecting…';
+      els.connPill.className = online ? 'pill connection pill-success' : 'pill connection pill-warning';
       if (online) fetchLatestState();
     },
     onState: (state) => {
@@ -245,6 +262,7 @@
   }, 1500);
 
   document.addEventListener('visibilitychange', () => {
+    syncButterflies();
     if (document.visibilityState === 'visible') {
       fetchLatestState();
     }
