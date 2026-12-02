@@ -58,7 +58,7 @@
   height: auto;
   mix-blend-mode: screen;
   opacity: .56;
-  animation: butterfly-drift 4.8s ease-in-out both paused;
+  animation: butterfly-drift 10s ease-in-out infinite alternate paused;
 }
 
 .butterfly-left { top: 4%; left: 3%; }
@@ -66,8 +66,8 @@
   right: 3%;
   bottom: 4%;
   scale: -1 1;
-  animation-direction: reverse;
-  animation-duration: 4.4s;
+  animation-direction: alternate-reverse;
+  animation-duration: 13s;
 }
 .audience-flight.is-flying .audience-butterfly { animation-play-state: running; }
 
