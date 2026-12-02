@@ -45,7 +45,7 @@
     els.teamCount.textContent = `${list.length} Joined`;
     els.teamList.innerHTML =
       list.length === 0
-        ? `<span style="color:var(--text-muted); font-size:14px;">No contestants yet — scan the QR code to join!</span>`
+        ? `<span style="color:var(--text-muted); font-size:14px;">No participants yet</span>`
         : list
             .map(
               (p) =>
@@ -58,7 +58,7 @@
     getHelloPayload: () => ({ type: 'hello', role: 'public' }),
     onStatus: (online) => {
       els.connPill.textContent = online ? 'Live' : 'Reconnecting…';
-      els.connPill.className = online ? 'pill pill-success' : 'pill pill-warning';
+      els.connPill.className = online ? 'pill connection pill-success' : 'pill connection pill-warning';
     },
     onState: render,
   });

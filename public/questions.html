@@ -3,167 +3,94 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KGEC Quiz — Audience Question Screen</title>
-  <link rel="stylesheet" href="/styles.css?v=4" />
-  <style>
-    .audience-shell {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 28px 20px 48px;
-    }
-    .audience-question-card {
-      padding: 44px 44px;
-      min-height: 440px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .audience-question-title {
-      font-size: clamp(28px, 3.8vw, 48px);
-      line-height: 1.32;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      margin: 26px 0 18px;
-    }
-    .audience-q-prefix {
-      color: var(--accent);
-    }
-    .audience-timer-big {
-      font-size: clamp(36px, 4.2vw, 56px);
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-    }
-    .podium-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-    .podium-card {
-      border-radius: 16px;
-      padding: 18px;
-      text-align: center;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid var(--border);
-    }
-    .podium-card.first {
-      border-color: rgba(251, 191, 36, 0.65);
-      background: linear-gradient(180deg, rgba(251, 191, 36, 0.18), rgba(15, 23, 42, 0.92));
-    }
-    @media (max-width: 820px) {
-      .podium-grid {
-        grid-template-columns: 1fr;
-      }
-      .audience-question-card {
-        padding: 26px 20px;
-        min-height: 320px;
-      }
-    }
-  </style>
+  <meta name="theme-color" content="#040507" />
+  <title>Audience Screen | Bhor ’26 Quiz</title>
+  <link rel="preload" href="/assets/fonts/instrument-serif.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="stylesheet" href="/styles.css?v=9" />
+  <link rel="stylesheet" href="/audience.css?v=10" />
 </head>
 <body>
-  <canvas id="confetti-canvas"></canvas>
+  <canvas id="audience-rays" class="audience-rays hidden" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-  <div class="audience-shell">
+  <div class="container audience-shell">
     <header class="header-bar">
       <div class="brand">
-        <div class="brand-badge">KQ</div>
-        <div>
-          <div class="brand-title">KGEC Quiz — Audience Screen</div>
-          <div class="brand-sub">Live Questions Display · 30 Seconds Per Question</div>
-        </div>
+        <img class="brand-logo" src="/assets/bhor-logo-white.webp" width="64" height="40" alt="Bhor ’26" />
+        <span class="brand-sub">Audience screen</span>
       </div>
-      <div style="display:flex; gap:10px; align-items:center;">
-        <span id="aud-phase-pill" class="pill pill-primary">Waiting</span>
-        <span id="aud-conn-pill" class="pill">Connecting…</span>
+      <div class="header-status" role="status">
+        <span id="aud-phase-pill" class="pill pill-primary">Waiting to start</span>
+        <span id="aud-conn-pill" class="pill connection">Connecting…</span>
       </div>
     </header>
 
-    <!-- LOBBY: CLEAN WAITING SCREEN (QUESTIONS ONLY VIEW) -->
-    <section id="aud-lobby" class="card" style="text-align:center; padding: 64px 28px;">
-      <div class="pill pill-success" style="margin-bottom: 18px;">
-        <span class="pulse-dot"></span>
-        Audience View Ready
-      </div>
-      <h1 style="margin: 0 0 12px; font-size: clamp(30px, 4vw, 46px);">KGEC Live Quiz Contest</h1>
-      <p style="margin: 0 auto; max-width: 620px; color: var(--text-muted); font-size: 18px; line-height: 1.6;">
-        Waiting for the Quiz Master to start the quiz. Each question will appear on this screen for <strong>30 seconds</strong> and advance automatically.
-      </p>
-    </section>
-
-    <!-- ACTIVE QUESTION (ONLY QUESTION + 30s TIMER) -->
-    <section id="aud-question" class="card audience-question-card hidden">
-      <div>
-        <div class="timer-row">
-          <span id="aud-q-pill" class="pill pill-primary" style="font-size: 16px; padding: 8px 18px;">Question 1 / 15</span>
-          <span id="aud-timer-text" class="timer-seconds audience-timer-big">30.0s</span>
+    <main class="audience-main">
+      <section id="aud-lobby" class="audience-hero">
+        <div class="audience-hero-copy">
+          <h1><span>KGEC Live</span> Quiz Contest</h1>
+          <p>The quiz master will start the quiz.<br />You’ll have <strong>30 seconds</strong> per question.</p>
         </div>
-        <div class="progress-track" style="height: 16px; margin-bottom: 10px;">
+        <div class="audience-flight" aria-hidden="true">
+          <video class="audience-butterfly butterfly-left" width="432" height="336"
+            src="/assets/bhor-butterfly.webm" poster="/assets/bhor-butterfly.webp" preload="none" muted playsinline loop></video>
+          <video class="audience-butterfly butterfly-right" width="432" height="336"
+            src="/assets/bhor-butterfly.webm" poster="/assets/bhor-butterfly.webp" preload="none" muted playsinline loop></video>
+        </div>
+      </section>
+
+      <section id="aud-question" class="audience-question hidden">
+        <div class="timer-row">
+          <span id="aud-q-pill" class="pill pill-primary"></span>
+          <span id="aud-timer-text" class="timer-seconds"></span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
           <div id="aud-progress-fill" class="progress-fill"></div>
         </div>
-      </div>
+        <h1 id="aud-q-text" class="audience-question-title"></h1>
+        <p class="audience-note">Submit your answer on your phone before time runs out.</p>
+      </section>
 
-      <div id="aud-q-text" class="audience-question-title"></div>
+      <section id="aud-review" class="audience-state hidden">
+        <h1 id="aud-review-title">Time’s up</h1>
+        <p>Stand by for the next question.</p>
+      </section>
 
-      <div style="padding-top:16px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 15px;">
-        Answer on your mobile device before the 30-second timer ends.
-      </div>
-    </section>
+      <section id="aud-completed" class="audience-state hidden">
+        <h1>Quiz complete</h1>
+        <p>The quiz master is reviewing the results.</p>
+      </section>
 
-    <!-- INTERMISSION (ONLY IF PAUSED BY QUIZ MASTER) -->
-    <section id="aud-review" class="card hidden" style="text-align:center; padding: 56px 24px;">
-      <div class="pill pill-warning" style="margin-bottom: 14px;">Time's Up</div>
-      <h1 id="aud-review-title" style="margin: 0 0 10px; font-size: 36px;">Stand By for Next Question…</h1>
-      <p style="margin: 0; color: var(--text-muted); font-size: 18px;">Answers are kept private for the Quiz Master.</p>
-    </section>
-
-    <!-- QUIZ COMPLETED (PRIVATE UNTIL QUIZ MASTER CLICKS SHOW LEADERBOARD) -->
-    <section id="aud-completed" class="card hidden" style="text-align:center; padding: 64px 28px;">
-      <div class="pill pill-success" style="margin-bottom: 16px;">All Questions Finished</div>
-      <h1 style="margin: 0 0 12px; font-size: clamp(28px, 4vw, 44px);">Quiz Completed!</h1>
-      <p style="margin: 0 auto; max-width: 620px; color: var(--text-muted); font-size: 18px; line-height: 1.6;">
-        Waiting for the Quiz Master to review results and reveal the leaderboard.
-      </p>
-    </section>
-
-    <!-- AUDIENCE LEADERBOARD (SHOWN ONLY WHEN QUIZ MASTER TAPS SHOW LEADERBOARD) -->
-    <section id="aud-leaderboard" class="hidden">
-      <div id="aud-winner-banner" class="winner-banner"></div>
-      <div id="aud-podium" class="podium-grid"></div>
-      <div class="card">
-        <h2 style="margin: 0 0 14px; font-size: 22px;">Final Leaderboard</h2>
-        <div style="overflow-x: auto;">
+      <section id="aud-leaderboard" class="audience-results hidden">
+        <h1>Final leaderboard</h1>
+        <div id="aud-winner-banner" class="winner-banner"></div>
+        <div id="aud-podium" class="podium-grid"></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Final standings">
           <table class="leaderboard-table">
             <thead>
               <tr>
-                <th>Rank</th>
-                <th>Team Name</th>
-                <th>Participant</th>
-                <th>Correct</th>
-                <th>Score</th>
-                <th>Time</th>
+                <th scope="col">Rank</th>
+                <th scope="col">Team</th>
+                <th scope="col">Participant</th>
+                <th scope="col">Correct</th>
+                <th scope="col">Score</th>
+                <th scope="col">Time</th>
               </tr>
             </thead>
             <tbody id="aud-leaderboard-body"></tbody>
           </table>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- AUDIENCE ANSWER SHEET (SHOWN ONLY WHEN QUIZ MASTER TAPS SHOW ANSWER SHEET) -->
-    <section id="aud-answer-sheet" class="card hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px;">
-        <div>
-          <div class="pill pill-success" style="margin-bottom:8px;">Official Answer Key</div>
-          <h1 style="margin:0; font-size:28px;">KGEC Quiz — Questions & Answers</h1>
-        </div>
-        <span class="pill pill-primary">15 Questions</span>
-      </div>
-      <div id="aud-answer-sheet-list"></div>
-    </section>
+      <section id="aud-answer-sheet" class="audience-results hidden">
+        <h1>Questions &amp; answers</h1>
+        <div id="aud-answer-sheet-list"></div>
+      </section>
+    </main>
   </div>
 
-  <script src="/common.js"></script>
-  <script src="/questions.js"></script>
+  <script src="/common.js?v=6"></script>
+  <script src="/audience-rays.js?v=2"></script>
+  <script src="/questions.js?v=9"></script>
 </body>
 </html>

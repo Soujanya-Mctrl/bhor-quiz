@@ -1,6 +1,20 @@
 /**
  * Shared client utilities: escaping, server clock offset, WebSocket reconnection, confetti.
  */
+document.body.insertAdjacentHTML('afterbegin', `
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="quiz-button-glass" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.05 0.05" numOctaves="1" seed="1" result="turbulence" />
+        <feGaussianBlur in="turbulence" stdDeviation="2" result="blurredNoise" />
+        <feDisplacementMap in="SourceGraphic" in2="blurredNoise" scale="70" xChannelSelector="R" yChannelSelector="B" result="displaced" />
+        <feGaussianBlur in="displaced" stdDeviation="4" result="finalBlur" />
+        <feComposite in="finalBlur" in2="finalBlur" operator="over" />
+      </filter>
+    </defs>
+  </svg>
+`);
+
 window.QuizCommon = (() => {
   function escapeHtml(value) {
     return String(value ?? '')
@@ -90,8 +104,8 @@ window.QuizCommon = (() => {
   }
 
   let confettiRunning = false;
-  function launchConfetti(durationMs = 5500) {
-    if (confettiRunning) return;
+  function launchConfetti(durationMs = 4000) {
+    if (confettiRunning || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const canvas = document.getElementById('confetti-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -101,7 +115,7 @@ window.QuizCommon = (() => {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    const colors = ['#fbbf24', '#22d3ee', '#6366f1', '#10b981', '#f43f5e', '#ffffff'];
+    const colors = ['#a5b6e3', '#7789b8', '#f0f0ec'];
     const pieces = Array.from({ length: 130 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * -canvas.height,

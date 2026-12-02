@@ -153,7 +153,7 @@
       els.btnStandingsShowAudience.textContent = 'Hide on /questions';
       els.btnStandingsShowAudience.className = 'btn btn-sm btn-danger';
     } else {
-      els.btnToggleAudienceBoard.textContent = '🏆 Show Leaderboard on Audience';
+      els.btnToggleAudienceBoard.textContent = 'Show audience leaderboard';
       els.btnToggleAudienceBoard.className = 'btn btn-primary';
       els.btnStandingsShowAudience.textContent = 'Show on /questions';
       els.btnStandingsShowAudience.className = 'btn btn-sm btn-primary';
@@ -165,7 +165,7 @@
       els.btnSheetShowAudience.textContent = 'Hide on /questions';
       els.btnSheetShowAudience.className = 'btn btn-sm btn-danger';
     } else {
-      els.btnToggleAudienceSheet.textContent = '📄 Show Answer Sheet on Audience';
+      els.btnToggleAudienceSheet.textContent = 'Show audience answer sheet';
       els.btnToggleAudienceSheet.className = 'btn';
       els.btnSheetShowAudience.textContent = 'Show on /questions';
       els.btnSheetShowAudience.className = 'btn btn-sm btn-primary';
@@ -177,7 +177,7 @@
       els.lobbyCard.classList.remove('hidden');
       els.questionCard.classList.add('hidden');
       els.winnerCard.classList.add('hidden');
-      els.btnStart.textContent = `▶ Start Quiz (${masterState.participantCount} Joined)`;
+      els.btnStart.textContent = `Start quiz (${masterState.participantCount} Joined)`;
     } else if (phase === 'question_active') {
       const q = masterState.currentQuestion;
       els.phasePill.textContent = `Live Q${q.number}/${masterState.totalQuestions}`;
@@ -193,7 +193,7 @@
       els.winnerCard.classList.add('hidden');
       const isLast = masterState.currentIndex >= masterState.totalQuestions - 1;
       els.btnNext.textContent = isLast
-        ? '🏆 Announce Winner & Show Leaderboard'
+        ? 'Announce winner and show leaderboard'
         : `Next Question (Q${q.number + 1}) →`;
     } else if (phase === 'leaderboard') {
       els.phasePill.textContent = 'Leaderboard';
@@ -293,14 +293,13 @@
     if (phase === 'leaderboard') {
       const winners = board.filter((b) => b.isWinner);
       if (winners.length === 0) {
-        els.winnerCard.innerHTML = `<div class="winner-trophy">🏆</div><div class="winner-name">No Participants</div>`;
+        els.winnerCard.innerHTML = `<div class="winner-name">No Participants</div>`;
       } else {
         const w = winners[0];
         const audienceBadge = masterState.showAudienceLeaderboard
           ? `<div class="pill pill-success" style="margin-top:12px;">Visible on Audience Screen (/questions)</div>`
           : `<div class="pill pill-warning" style="margin-top:12px;">Hidden from Audience & Participants · Tap "Show Leaderboard on Audience" to display</div>`;
         els.winnerCard.innerHTML = `
-          <div class="winner-trophy">🏆</div>
           <div class="winner-title">${winners.length > 1 ? 'Co-Champions' : 'Winner Announced (Quiz Master View)'}</div>
           <div class="winner-name">${winners.map((x) => escapeHtml(x.teamName)).join(' & ')}</div>
           <div class="winner-sub">${escapeHtml(w.name)} · <strong>${w.score} pts</strong> (${w.correctCount}/${w.totalQuestions} correct · ${formatMs(w.totalResponseTimeMs)})</div>
@@ -323,7 +322,7 @@
               return `
                 <tr>
                   <td><span class="rank-badge ${rankClass}">${row.rank}</span></td>
-                  <td><strong>${escapeHtml(row.teamName)}</strong>${row.isWinner ? ' 🏆' : ''}</td>
+                  <td><strong>${escapeHtml(row.teamName)}</strong>${row.isWinner ? ' (winner)' : ''}</td>
                   <td>${escapeHtml(row.name)}</td>
                   <td><strong>${row.score}</strong> <span style="font-size:12px;color:var(--text-muted);">(${row.correctCount})</span></td>
                   <td style="font-size:12px;color:var(--text-muted);">${formatMs(row.totalResponseTimeMs)}</td>
@@ -359,7 +358,7 @@
       getHelloPayload: () => ({ type: 'hello', role: 'master', pin: masterPin }),
       onStatus: (online) => {
         els.connPill.textContent = online ? 'Live' : 'Reconnecting…';
-        els.connPill.className = online ? 'pill pill-success' : 'pill pill-warning';
+        els.connPill.className = online ? 'pill connection pill-success' : 'pill connection pill-warning';
       },
       onMasterState: (state) => {
         clock.update(state.serverTime);

@@ -92,7 +92,7 @@
       els.teamCount.textContent = `${list.length} Joined`;
       els.teamList.innerHTML =
         list.length === 0
-          ? `<span style="color:var(--text-muted); font-size:14px;">No contestants yet — scan the QR code to join!</span>`
+          ? `<span style="color:var(--text-muted); font-size:14px;">No participants yet</span>`
           : list
               .map(
                 (p) =>
@@ -133,7 +133,6 @@
       els.phasePill.textContent = 'Quiz Completed';
       showOnly(els.leaderboard);
       els.winnerBanner.innerHTML = `
-        <div class="winner-trophy">✅</div>
         <div class="winner-title">Quiz Complete</div>
         <div class="winner-name">Results With Quiz Master</div>
         <div class="winner-sub">Final leaderboard and winner are displayed on the Quiz Master Console.</div>
@@ -147,7 +146,7 @@
     getHelloPayload: () => ({ type: 'hello', role: 'stage' }),
     onStatus: (online) => {
       els.connPill.textContent = online ? 'Live' : 'Reconnecting…';
-      els.connPill.className = online ? 'pill pill-success' : 'pill pill-warning';
+      els.connPill.className = online ? 'pill connection pill-success' : 'pill connection pill-warning';
     },
     onState: (state) => {
       clock.update(state.serverTime);
